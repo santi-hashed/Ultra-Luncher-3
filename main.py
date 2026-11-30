@@ -302,7 +302,7 @@ class UltraLauncher(ctk.CTk):
       ctk.CTkLabel(c_num, text="🔐 Hack the Code (Adivina el PIN secreto de 1 a 50)", font=("Segoe UI", 15, "bold"), text_color=BLANCO_PERLA).pack(side="left", padx=16, pady=14)
       ctk.CTkButton(c_num, text="▶ Jugar Ahora", width=120, height=34, font=("Segoe UI", 12, "bold"), fg_color=c1, hover_color=c2, text_color="#09090b", command=self.jugar_hack).pack(side="right", padx=16)
 
-          elif self.vista == "🌐 Plataformas PC":
+    elif self.vista == "🌐 Plataformas PC":
       ctk.CTkLabel(self.area_central, text="🌐 Steam, Epic, GOG y Battle.net", font=("Segoe UI", 22, "bold"), text_color=BLANCO_PERLA).pack(anchor="w", pady=(0, 14))
       for plat, datos_p in PLATAFORMAS_PC.items():
         ruta_p, url_p = datos_p

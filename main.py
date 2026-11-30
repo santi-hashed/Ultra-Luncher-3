@@ -381,7 +381,7 @@ class UltraLauncher(ctk.CTk):
     ent = ctk.CTkEntry(mod, width=160, justify="center")
     ent.pack(pady=6)
 
-    def probar():
+def probar():
       try:
         n = int(ent.get())
         if n == secreto:
@@ -392,8 +392,10 @@ class UltraLauncher(ctk.CTk):
           lbl.configure(text="⬇ Más bajo...", text_color="#ec4899")
       except ValueError:
         pass
+          
     ctk.CTkButton(mod, text="Probar PIN", fg_color="#4ade80", text_color="#09090b", command=probar).pack(pady=12)
-    def dibujar_amigos(self):
+      
+def dibujar_amigos(self):
     for w in self.panel_amigos.winfo_children():
       w.destroy()
     c1, c2 = self.colores()

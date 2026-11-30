@@ -216,6 +216,6 @@ class UltraLauncher(ctk.CTk):
     ctk.CTkButton(side, text="🖼 Fondo Custom", height=24, font=("Segoe UI", 10), fg_color=TARJETA, hover_color=c1, command=self.cambiar_fondo).pack(fill="x", padx=15)
 
     ctk.CTkButton(side, text="🔄 Cambiar Cuenta", height=28, fg_color="#1e3a8a", hover_color="#172554", font=("Segoe UI", 11, "bold"), command=self.modal_cambiar_cuenta).pack(side="bottom", fill="x", padx=15, pady=(0, 5))
-    if __name__ == "__main__":
-  UltraLauncher().mainloop()
+if __name__ == "__main__":
+UltraLauncher().mainloop()
 

@@ -394,6 +394,210 @@ class UltraLauncher(ctk.CTk):
         pass
 
     ctk.CTkButton(mod, text="Probar PIN", fg_color="#4ade80", text_color="#09090b", command=probar).pack(pady=12)
+    def dibujar_amigos(self):
+    for w in self.panel_amigos.winfo_children():
+      w.destroy()
+    c1, c2 = self.colores()
+    amigos = self.usuarios.get(self.usuario, {}).get("amigos", [])
+    ctk.CTkLabel(self.panel_amigos, text=f"👥 AMIGOS ({len(amigos)})", font=("Segoe UI", 13, "bold"), text_color="#a1a1aa").pack(anchor="w", padx=16, pady=(20, 10))
+    row_a = ctk.CTkFrame(self.panel_amigos, fg_color="transparent")
+    row_a.pack(fill="x", padx=14, pady=(0, 12))
+    self.in_amigo = ctk.CTkEntry(row_a, placeholder_text="Usuario amigo...", height=32, fg_color=TARJETA)
+    self.in_amigo.pack(side="left", fill="x", expand=True, padx=(0, 6))
+    ctk.CTkButton(row_a, text="+", width=34, height=32, font=("Segoe UI", 15, "bold"), fg_color=c1, hover_color=c2, text_color="#09090b", command=self.add_amigo).pack(side="right")
+    scroll_a = ctk.CTkScrollableFrame(self.panel_amigos, fg_color="transparent")
+    scroll_a.pack(fill="both", expand=True, padx=10)
+    for a in amigos:
+      if a not in self.usuarios:
+        continue
+      da = self.usuarios.get(a, {})
+      ca = ctk.CTkFrame(scroll_a, fg_color=TARJETA, corner_radius=8)
+      ca.pack(fill="x", pady=4)
+      ia = ctk.CTkFrame(ca, fg_color="transparent")
+      ia.pack(side="left", fill="both", expand=True, padx=10, pady=6)
+      ctk.CTkLabel(ia, text=a, font=("Segoe UI", 13, "bold")).pack(anchor="w")
+      ctk.CTkLabel(ia, text=f"{da.get('estado', '● En línea')} • {len(da.get('juegos', []))} juegos", font=("Segoe UI", 10), text_color="#a1a1aa").pack(anchor="w")
+      ctk.CTkButton(ca, text="💬", width=28, height=28, fg_color="#27272a", hover_color=c1, command=lambda x=a: self.modal_chat(x)).pack(side="left", padx=2)
+      ctk.CTkButton(ca, text="✕", width=26, height=28, fg_color="transparent", hover_color="#dc2626", command=lambda x=a: self.del_amigo(x)).pack(side="right", padx=4)
 
-    if name == "main":
+  def add_amigo(self):
+    am = self.in_amigo.get().strip()
+    if not am or am == self.usuario or am not in self.usuarios:
+      messagebox.showwarning("Aviso", "Usuario inválido o no encontrado.")
+      return
+    mis_a = self.usuarios.get(self.usuario, {}).setdefault("amigos", [])
+    if am not in mis_a:
+      mis_a.append(am)
+      self.usuarios.get(am, {}).setdefault("amigos", []).append(self.usuario)
+      self.guardar_db()
+      self.pantalla_principal()
+
+  def del_amigo(self, am):
+    if am in self.usuarios.get(self.usuario, {}).get("amigos", []):
+      self.usuarios.get(self.usuario, {}).get("amigos", []).remove(am)
+    if self.usuario in self.usuarios.get(am, {}).get("amigos", []):
+      self.usuarios.get(am, {}).get("amigos", []).remove(self.usuario)
+    self.guardar_db()
+    self.pantalla_principal()
+
+  def modal_chat(self, amigo):
+    c1, c2 = self.colores()
+    clave = f"{min(self.usuario, amigo)}_{max(self.usuario, amigo)}"
+    mod = ctk.CTkToplevel(self)
+    mod.title(f"Chat • {amigo}")
+    mod.geometry("420x460")
+    mod.configure(fg_color=PANEL)
+    mod.grab_set()
+    nva, _, _, _, _ = self.datos_nivel(amigo)
+    ctk.CTkLabel(mod, text=f"👤 {amigo} (NV.{nva})", font=("Segoe UI", 17, "bold"), text_color=c1).pack(pady=(14, 6))
+    box = ctk.CTkScrollableFrame(mod, fg_color=TARJETA, height=280)
+    box.pack(fill="x", padx=18, pady=4)
+
+    def pintar():
+      for w in box.winfo_children():
+        w.destroy()
+      for m in self.usuarios.get(self.usuario, {}).setdefault("chats", {}).get(clave, []):
+        mio = m.get("autor") == self.usuario
+        b = ctk.CTkFrame(box, fg_color=c1 if mio else "#27272a", corner_radius=8)
+        b.pack(anchor="e" if mio else "w", padx=6, pady=3)
+        ctk.CTkLabel(b, text=f"{m.get('autor')} ({m.get('hora')}): {m.get('texto')}", font=("Segoe UI", 12), text_color="#09090b" if mio else BLANCO_PERLA, wraplength=260).pack(padx=8, pady=4)
+
+    pintar()
+    row = ctk.CTkFrame(mod, fg_color="transparent")
+    row.pack(fill="x", padx=18, pady=10)
+    in_m = ctk.CTkEntry(row, placeholder_text="Mensaje...", height=36, fg_color=TARJETA)
+    in_m.pack(side="left", fill="x", expand=True, padx=(0, 6))
+
+    def enviar():
+      txt = in_m.get().strip()
+      if txt:
+        msg = {"autor": self.usuario, "texto": txt, "hora": datetime.now().strftime("%H:%M")}
+        self.usuarios.get(self.usuario, {}).setdefault("chats", {}).setdefault(clave, []).append(msg)
+        self.usuarios.get(amigo, {}).setdefault("chats", {}).setdefault(clave, []).append(msg)
+        self.guardar_db()
+        in_m.delete(0, "end")
+        pintar()
+
+    ctk.CTkButton(row, text="Enviar", width=75, height=36, fg_color=c1, hover_color=c2, text_color="#09090b", command=enviar).pack(side="right")
+
+  def toggle_fav(self, j):
+    j["favorito"] = not j.get("favorito", False)
+    self.guardar_db()
+    self.dibujar_contenido_central()
+
+  def modal_agregar(self):
+    c1, c2 = self.colores()
+    mod = ctk.CTkToplevel(self)
+    mod.title("Añadir Juego")
+    mod.geometry("410x260")
+    mod.configure(fg_color=PANEL)
+    mod.grab_set()
+    rv = ctk.StringVar()
+    rf = ctk.CTkFrame(mod, fg_color="transparent")
+    rf.pack(fill="x", padx=22, pady=(22, 8))
+    ctk.CTkEntry(rf, textvariable=rv, placeholder_text="Ruta del .exe...", height=34).pack(side="left", fill="x", expand=True, padx=(0, 6))
+    ctk.CTkButton(rf, text="Explorar", width=75, height=34, fg_color=TARJETA, command=lambda: rv.set(filedialog.askopenfilename(filetypes=(("Ejecutables", "*.exe"),)))).pack(side="right")
+    en = ctk.CTkEntry(mod, placeholder_text="Nombre del juego", height=34)
+    en.pack(fill="x", padx=22, pady=6)
+
+    def guardar():
+      if os.path.exists(rv.get()) and en.get().strip():
+        self.usuarios.get(self.usuario, {}).get("juegos", []).append({"nombre": en.get().strip(), "ruta": rv.get(), "categoria": "Local", "minutos": 0, "favorito": False})
+        self.guardar_db()
+        mod.destroy()
+        self.pantalla_principal()
+
+    ctk.CTkButton(mod, text="Guardar", height=38, font=("Segoe UI", 13, "bold"), fg_color=c1, hover_color=c2, text_color="#09090b", command=guardar).pack(fill="x", padx=22, pady=16)
+
+  def jugar(self, j):
+    ruta = j.get("ruta", "")
+    if ruta.startswith("http"):
+      webbrowser.open(ruta)
+      return
+    if not os.path.exists(ruta):
+      messagebox.showerror("Error", "Archivo .exe no encontrado.")
+      return
+
+    def run():
+      ini = time.time()
+      try:
+        subprocess.Popen(ruta, cwd=os.path.dirname(ruta)).wait()
+      finally:
+        j["minutos"] = j.get("minutos", 0) + max(1, int((time.time() - ini) / 60))
+        self.guardar_db()
+        self.after(0, self.pantalla_principal)
+
+    threading.Thread(target=run, daemon=True).start()
+
+  def del_juego(self, j):
+    self.usuarios.get(self.usuario, {}).get("juegos", []).remove(j)
+    self.guardar_db()
+    self.pantalla_principal()
+
+  def cambiar_avatar(self):
+    arch = filedialog.askopenfilename(filetypes=(("Imágenes", "*.png *.jpg *.jpeg"),))
+    if arch:
+      self.usuarios.get(self.usuario, {})["avatar"] = arch
+      self.guardar_db()
+      self.pantalla_principal()
+
+  def cambiar_fondo(self):
+    arch = filedialog.askopenfilename(filetypes=(("Imágenes", "*.png *.jpg *.jpeg"),))
+    if arch:
+      self.usuarios.get(self.usuario, {})["fondo"] = arch
+      self.guardar_db()
+      self.pantalla_principal()
+
+  def modal_cambiar_cuenta(self):
+    c1, c2 = self.colores()
+    mod = ctk.CTkToplevel(self)
+    mod.title("Cuentas Guardadas")
+    mod.geometry("360x360")
+    mod.configure(fg_color=PANEL)
+    mod.grab_set()
+    ctk.CTkLabel(mod, text="🔄 Cambiar de Cuenta", font=("Segoe UI", 18, "bold"), text_color=c1).pack(pady=(18, 10))
+    scroll = ctk.CTkScrollableFrame(mod, fg_color=TARJETA, height=200)
+    scroll.pack(fill="x", padx=20, pady=4)
+    for u in self.usuarios.keys():
+      act = u == self.usuario
+      fila = ctk.CTkFrame(scroll, fg_color="#27272a" if act else "transparent", corner_radius=8)
+      fila.pack(fill="x", pady=3, padx=4)
+      ctk.CTkLabel(fila, text=f"👤 {u}" + (" (Activa)" if act else "")).pack(side="left", padx=10, pady=8)
+      if not act:
+        ctk.CTkButton(fila, text="Entrar", width=65, height=28, fg_color=c1, text_color="#09090b", command=lambda x=u: [mod.destroy(), self.preparar_user(x), setattr(self, "usuario", x), self.pantalla_principal()]).pack(side="right", padx=8)
+    ctk.CTkButton(mod, text="+ Otra cuenta", height=34, fg_color=TARJETA, command=lambda: [mod.destroy(), self.logout()]).pack(fill="x", padx=20, pady=12)
+
+  def modal_compartir_juego(self, juego):
+    otras = [u for u in self.usuarios.keys() if u != self.usuario]
+    if not otras:
+      messagebox.showinfo("Aviso", "Crea otra cuenta primero para compartir juegos.")
+      return
+    c1, c2 = self.colores()
+    mod = ctk.CTkToplevel(self)
+    mod.title("Compartir Juego")
+    mod.geometry("360x230")
+    mod.configure(fg_color=PANEL)
+    mod.grab_set()
+    ctk.CTkLabel(mod, text=f"🎁 Compartir '{juego.get('nombre')}'", font=("Segoe UI", 15, "bold"), text_color=c1).pack(pady=(20, 10))
+    combo = ctk.CTkOptionMenu(mod, values=tuple(otras), height=36, fg_color=TARJETA)
+    combo.pack(fill="x", padx=25, pady=6)
+
+    def enviar_j():
+      dest = combo.get()
+      self.usuarios.get(dest, {}).setdefault("juegos", []).append({"nombre": f"{juego.get('nombre')} (De {self.usuario})", "ruta": juego.get("ruta"), "categoria": juego.get("categoria", "Local"), "minutos": 0, "favorito": False})
+      self.guardar_db()
+      mod.destroy()
+      messagebox.showinfo("¡Enviado!", f"Juego enviado a '{dest}'.")
+
+    ctk.CTkButton(mod, text="Enviar", height=38, font=("Segoe UI", 13, "bold"), fg_color=c1, text_color="#09090b", command=enviar_j).pack(fill="x", padx=25, pady=14)
+
+  def modal_migracion(self):
+    c1, c2 = self.colores()
+    mod = ctk.CTkToplevel(self)
+    mod.title("Migración por Hash")
+    mod.geometry("430x340")
+    mod.configure(fg_color=PANEL)
+    mod.grab_set()
+
+ if name == "main":
 UltraLauncher().mainloop()

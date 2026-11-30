@@ -216,7 +216,7 @@ class UltraLauncher(ctk.CTk):
     ctk.CTkButton(side, text="🖼 Fondo Custom", height=24, font=("Segoe UI", 10), fg_color=TARJETA, hover_color=c1, command=self.cambiar_fondo).pack(fill="x", padx=15)
 
     ctk.CTkButton(side, text="🔄 Cambiar Cuenta", height=28, fg_color="#1e3a8a", hover_color="#172554", font=("Segoe UI", 11, "bold"), command=self.modal_cambiar_cuenta).pack(side="bottom", fill="x", padx=15, pady=(0, 5))
-        self.area_central = ctk.CTkScrollableFrame(self.centro, fg_color="transparent")
+    self.area_central = ctk.CTkScrollableFrame(self.centro, fg_color="transparent")
     self.area_central.pack(fill="both", expand=True, padx=22, pady=20)
     self.dibujar_centro()
      ctk.CTkButton(ca, text="✕", width=26, height=28, fg_color="transparent", hover_color="#dc2626", command=lambda x=a: self.del_amigo(x)).pack(side="right", padx=4)

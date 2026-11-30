@@ -158,7 +158,7 @@ class UltraLauncher(ctk.CTk):
     self.guardar_db()
     self.usuario = u
     self.pantalla_principal()
-      def pantalla_principal(self):
+  def pantalla_principal(self):
     self.limpiar()
     c1, c2 = self.colores()
     datos = self.usuarios.get(self.usuario, {})

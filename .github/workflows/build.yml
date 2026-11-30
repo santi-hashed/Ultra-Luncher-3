@@ -15,8 +15,7 @@ jobs:
       - name: Instalar dependencias y compilar
         run: |
           pip install customtkinter pillow pyinstaller
-          python logo_ultra.py
-          pyinstaller --noconsole --collect-all customtkinter --add-data "ultra_logo.png;." --name "Ultra Launcher" main.py
+          pyinstaller --noconsole --collect-all customtkinter --name "Ultra Launcher" main.py
       - name: Subir ejecutable listo
         uses: actions/upload-artifact@v4
         with:

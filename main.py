@@ -302,4 +302,98 @@ class UltraLauncher(ctk.CTk):
       ctk.CTkLabel(c_num, text="🔐 Hack the Code (Adivina el PIN secreto de 1 a 50)", font=("Segoe UI", 15, "bold"), text_color=BLANCO_PERLA).pack(side="left", padx=16, pady=14)
       ctk.CTkButton(c_num, text="▶ Jugar Ahora", width=120, height=34, font=("Segoe UI", 12, "bold"), fg_color=c1, hover_color=c2, text_color="#09090b", command=self.jugar_hack).pack(side="right", padx=16)
 
-    elif self.vista == "🌐 Plataformas PC":
+          elif self.vista == "🌐 Plataformas PC":
+      ctk.CTkLabel(self.area_central, text="🌐 Steam, Epic, GOG y Battle.net", font=("Segoe UI", 22, "bold"), text_color=BLANCO_PERLA).pack(anchor="w", pady=(0, 14))
+      for plat, datos_p in PLATAFORMAS_PC.items():
+        ruta_p, url_p = datos_p
+        instalado = os.path.exists(ruta_p)
+        card = ctk.CTkFrame(self.area_central, fg_color=TARJETA, corner_radius=10)
+        card.pack(fill="x", pady=6)
+        estado_txt = "✅ Detectado en PC" if instalado else "🌐 Abrir Web"
+        ctk.CTkLabel(card, text=f"{plat}  •  {estado_txt}", font=("Segoe UI", 15, "bold"), text_color=BLANCO_PERLA).pack(side="left", padx=16, pady=14)
+        ctk.CTkButton(card, text="Abrir", width=100, height=32, font=("Segoe UI", 12, "bold"), fg_color=c1 if instalado else "#1e3a8a", text_color="#09090b" if instalado else BLANCO_PERLA, command=lambda r=ruta_p, u=url_p: subprocess.Popen(r) if os.path.exists(r) else webbrowser.open(u)).pack(side="right", padx=16)
+
+  def reclamar_gratis(self, item):
+    juegos = self.usuarios.get(self.usuario, {}).setdefault("juegos", [])
+    if any(j.get("nombre") == item.get("nombre") for j in juegos):
+      messagebox.showinfo("Ya reclamado", "Este juego gratuito ya está en tu biblioteca.")
+      return
+    juegos.append({"nombre": item.get("nombre"), "ruta": item.get("url"), "categoria": item.get("tienda"), "minutos": 0, "favorito": False})
+    self.guardar_db()
+    messagebox.showinfo("¡Reclamado!", f"'{item.get('nombre')}' añadido a tu biblioteca.")
+
+  def jugar_snake(self):
+    win = ctk.CTkToplevel(self)
+    win.title("Ultra Snake Neón")
+    win.geometry("420x440")
+    win.configure(fg_color=PANEL)
+    win.grab_set()
+    canvas = ctk.CTkCanvas(win, width=400, height=400, bg="#09090b", highlightthickness=0)
+    canvas.pack(pady=10)
+    serpiente, direccion, comida = [(200, 200), (180, 200)], "Right", (100, 100)
+
+    def tecla(ev):
+      nonlocal direccion
+      if ev.keysym in ("Up", "Down", "Left", "Right"):
+        direccion = ev.keysym
+
+    win.bind("<Key>", tecla)
+
+    def ciclo():
+      nonlocal comida
+      if not win.winfo_exists():
+        return
+      x, y = serpiente[0]
+      if direccion == "Up":
+        y -= 20
+      elif direccion == "Down":
+        y += 20
+      elif direccion == "Left":
+        x -= 20
+      elif direccion == "Right":
+        x += 20
+      nueva = (x % 400, y % 400)
+      if nueva in serpiente:
+        canvas.create_text(200, 200, text="GAME OVER", fill="#ef4444", font=("Segoe UI", 24, "bold"))
+        return
+      serpiente.insert(0, nueva)
+      if nueva == comida:
+        comida = (random.randrange(0, 20) * 20, random.randrange(0, 20) * 20)
+      else:
+        serpiente.pop()
+      canvas.delete("all")
+      canvas.create_oval(comida[0], comida[1], comida[0] + 18, comida[1] + 18, fill="#ec4899")
+      for sx, sy in serpiente:
+        canvas.create_rectangle(sx, sy, sx + 18, sy + 18, fill="#4ade80")
+      win.after(110, ciclo)
+
+    ciclo()
+
+  def jugar_hack(self):
+    secreto = random.randint(1, 50)
+    mod = ctk.CTkToplevel(self)
+    mod.title("Hack the Code")
+    mod.geometry("340x220")
+    mod.configure(fg_color=PANEL)
+    mod.grab_set()
+    lbl = ctk.CTkLabel(mod, text="Adivina el PIN secreto (1 - 50):", font=("Segoe UI", 14, "bold"))
+    lbl.pack(pady=(22, 10))
+    ent = ctk.CTkEntry(mod, width=160, justify="center")
+    ent.pack(pady=6)
+
+    def probar():
+      try:
+        n = int(ent.get())
+        if n == secreto:
+          lbl.configure(text=f"🎉 ¡HACKEADO! Era {secreto}", text_color="#4ade80")
+        elif n < secreto:
+          lbl.configure(text="⬆ Más alto...", text_color="#38bdf8")
+        else:
+          lbl.configure(text="⬇ Más bajo...", text_color="#ec4899")
+      except ValueError:
+        pass
+
+    ctk.CTkButton(mod, text="Probar PIN", fg_color="#4ade80", text_color="#09090b", command=probar).pack(pady=12)
+
+    if name == "main":
+UltraLauncher().mainloop()

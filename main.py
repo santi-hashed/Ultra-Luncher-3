@@ -216,6 +216,193 @@ class UltraLauncher(ctk.CTk):
     ctk.CTkButton(side, text="🖼 Fondo Custom", height=24, font=("Segoe UI", 10), fg_color=TARJETA, hover_color=c1, command=self.cambiar_fondo).pack(fill="x", padx=15)
 
     ctk.CTkButton(side, text="🔄 Cambiar Cuenta", height=28, fg_color="#1e3a8a", hover_color="#172554", font=("Segoe UI", 11, "bold"), command=self.modal_cambiar_cuenta).pack(side="bottom", fill="x", padx=15, pady=(0, 5))
-if __name__ == "__main__":
-UltraLauncher().mainloop()
+        self.area_central = ctk.CTkScrollableFrame(self.centro, fg_color="transparent")
+    self.area_central.pack(fill="both", expand=True, padx=22, pady=20)
+    self.dibujar_centro()
+     ctk.CTkButton(ca, text="✕", width=26, height=28, fg_color="transparent", hover_color="#dc2626", command=lambda x=a: self.del_amigo(x)).pack(side="right", padx=4)
+        self.area_central = ctk.CTkScrollableFrame(self.centro, fg_color="transparent")
+    self.area_central.pack(fill="both", expand=True, padx=22, pady=20)
+    self.dibujar_centro()
 
+  def set_estado(self, v):
+    self.usuarios.get(self.usuario, {})["estado"] = v
+    self.guardar_db()
+
+  def set_vista(self, s):
+    self.vista = s
+    self.pantalla_principal()
+
+  def set_tema(self, t):
+    self.tema = t
+    self.usuarios.get(self.usuario, {})["tema"] = t
+    self.guardar_db()
+    self.pantalla_principal()
+
+  def logout(self):
+    self.usuario = None
+    self.pantalla_login()
+
+  def dibujar_centro(self):
+    for w in self.area_central.winfo_children():
+      w.destroy()
+    c1, c2 = self.colores()
+
+    if self.vista == "📚 Biblioteca":
+      todos = self.usuarios.get(self.usuario, {}).get("juegos", [])
+      todos.sort(key=lambda x: not x.get("favorito", False))
+      ctk.CTkLabel(self.area_central, text=f"📚 Mi Biblioteca ({len(todos)})", font=("Segoe UI", 22, "bold"), text_color=PERLA).pack(anchor="w", pady=(0, 14))
+      for j in todos:
+        card = ctk.CTkFrame(self.area_central, fg_color=TARJETA, corner_radius=10)
+        card.pack(fill="x", pady=5)
+        fav = j.get("favorito", False)
+        ctk.CTkButton(card, text="⭐" if fav else "☆", width=32, fg_color="transparent", text_color="#fbbf24" if fav else "#71717a", command=lambda x=j: self.toggle_fav(x)).pack(side="left", padx=(10, 4), pady=10)
+        inf = ctk.CTkFrame(card, fg_color="transparent")
+        inf.pack(side="left", fill="both", expand=True, padx=4, pady=8)
+        ctk.CTkLabel(inf, text=j.get("nombre", ""), font=("Segoe UI", 15, "bold"), text_color=PERLA).pack(anchor="w")
+        ctk.CTkLabel(inf, text=f"🏷 {j.get('categoria', 'Local')} • ⏱ {j.get('minutos', 0)} min", font=("Segoe UI", 11), text_color=c1).pack(anchor="w")
+        ctk.CTkButton(card, text="🗑", width=36, height=32, fg_color="#27272a", hover_color="#dc2626", command=lambda x=j: self.del_juego(x)).pack(side="right", padx=(4, 12))
+        ctk.CTkButton(card, text="🎁", width=36, height=32, fg_color="#27272a", hover_color=c1, command=lambda x=j: self.modal_compartir(x)).pack(side="right", padx=4)
+        ctk.CTkButton(card, text="▶ JUGAR", width=100, height=32, font=("Segoe UI", 12, "bold"), fg_color=c1, hover_color=c2, text_color="#09090b", command=lambda x=j: self.jugar(x)).pack(side="right", padx=4)
+
+    elif self.vista == "🎁 Tienda Gratis":
+      ctk.CTkLabel(self.area_central, text="🎁 Juegos Gratis de la Semana", font=("Segoe UI", 22, "bold"), text_color=PERLA).pack(anchor="w", pady=(0, 14))
+      for it in TIENDA_GRATIS:
+        card = ctk.CTkFrame(self.area_central, fg_color=TARJETA, corner_radius=10)
+        card.pack(fill="x", pady=6)
+        ctk.CTkLabel(card, text=f"{it.get('nombre')}  •  {it.get('tienda')}", font=("Segoe UI", 15, "bold"), text_color=PERLA).pack(side="left", padx=16, pady=14)
+        ctk.CTkButton(card, text="🌐 Web", width=70, height=32, fg_color="#27272a", command=lambda u=it.get("url"): webbrowser.open(u)).pack(side="right", padx=(4, 14))
+        ctk.CTkButton(card, text="+ Reclamar", width=110, height=32, font=("Segoe UI", 12, "bold"), fg_color=c1, text_color="#09090b", command=lambda x=it: self.reclamar_gratis(x)).pack(side="right", padx=4)
+
+    elif self.vista == "🕹 Jueguitos Locales":
+      ctk.CTkLabel(self.area_central, text="🕹 Ultra Arcade • Jueguitos Locales", font=("Segoe UI", 22, "bold"), text_color=PERLA).pack(anchor="w", pady=(0, 14))
+      c1_box = ctk.CTkFrame(self.area_central, fg_color=TARJETA, corner_radius=10)
+      c1_box.pack(fill="x", pady=6)
+      ctk.CTkLabel(c1_box, text="🐍 Ultra Snake Neón", font=("Segoe UI", 15, "bold"), text_color=PERLA).pack(side="left", padx=16, pady=14)
+      ctk.CTkButton(c1_box, text="▶ Jugar", width=110, height=34, font=("Segoe UI", 12, "bold"), fg_color=c1, text_color="#09090b", command=self.jugar_snake).pack(side="right", padx=16)
+      c2_box = ctk.CTkFrame(self.area_central, fg_color=TARJETA, corner_radius=10)
+      c2_box.pack(fill="x", pady=6)
+      ctk.CTkLabel(c2_box, text="🔐 Hack the Code (PIN 1 - 50)", font=("Segoe UI", 15, "bold"), text_color=PERLA).pack(side="left", padx=16, pady=14)
+      ctk.CTkButton(c2_box, text="▶ Jugar", width=110, height=34, font=("Segoe UI", 12, "bold"), fg_color=c1, text_color="#09090b", command=self.jugar_hack).pack(side="right", padx=16)
+
+    elif self.vista == "🌐 Plataformas PC":
+      ctk.CTkLabel(self.area_central, text="🌐 Steam, Epic, GOG y Battle.net", font=("Segoe UI", 22, "bold"), text_color=PERLA).pack(anchor="w", pady=(0, 14))
+      for plat, dp in PLATAFORMAS.items():
+        rp, up = dp
+        inst = os.path.exists(rp)
+        card = ctk.CTkFrame(self.area_central, fg_color=TARJETA, corner_radius=10)
+        card.pack(fill="x", pady=6)
+        ctk.CTkLabel(card, text=f"{plat}  •  {'✅ Instalado' if inst else '🌐 Web Oficial'}", font=("Segoe UI", 15, "bold"), text_color=PERLA).pack(side="left", padx=16, pady=14)
+        ctk.CTkButton(card, text="Abrir", width=100, height=32, font=("Segoe UI", 12, "bold"), fg_color=c1 if inst else "#1e3a8a", text_color="#09090b" if inst else PERLA, command=lambda r=rp, u=up: subprocess.Popen(r) if os.path.exists(r) else webbrowser.open(u)).pack(side="right", padx=16)
+
+  def reclamar_gratis(self, it):
+    juegos = self.usuarios.get(self.usuario, {}).setdefault("juegos", [])
+    if not any(j.get("nombre") == it.get("nombre") for j in juegos):
+      juegos.append({"nombre": it.get("nombre"), "ruta": it.get("url"), "categoria": it.get("tienda"), "minutos": 0, "favorito": False})
+      self.guardar_db()
+      messagebox.showinfo("¡Listo!", f"'{it.get('nombre')}' añadido a tu biblioteca.")
+
+  def jugar_snake(self):
+    win = ctk.CTkToplevel(self)
+    win.title("Ultra Snake")
+    win.geometry("420x440")
+    win.configure(fg_color=PANEL)
+    win.grab_set()
+    cv = ctk.CTkCanvas(win, width=400, height=400, bg="#09090b", highlightthickness=0)
+    cv.pack(pady=10)
+    snk, d, com = [(200, 200), (180, 200)], "Right", (100, 100)
+
+    def tecla(ev):
+      nonlocal d
+      if ev.keysym in ("Up", "Down", "Left", "Right"):
+        d = ev.keysym
+
+    win.bind("<Key>", tecla)
+
+    def loop():
+      nonlocal com
+      if not win.winfo_exists():
+        return
+      x, y = snk
+      if d == "Up":
+        y -= 20
+      elif d == "Down":
+        y += 20
+      elif d == "Left":
+        x -= 20
+      elif d == "Right":
+        x += 20
+      nv = (x % 400, y % 400)
+      if nv in snk:
+        cv.create_text(200, 200, text="GAME OVER", fill="#ef4444", font=("Segoe UI", 24, "bold"))
+        return
+      snk.insert(0, nv)
+      if nv == com:
+        com = (random.randrange(0, 20) * 20, random.randrange(0, 20) * 20)
+      else:
+        snk.pop()
+      cv.delete("all")
+      cv.create_oval(com, com, com + 18, com + 18, fill="#ec4899")
+      for sx, sy in snk:
+        cv.create_rectangle(sx, sy, sx + 18, sy + 18, fill="#4ade80")
+      win.after(110, loop)
+
+    loop()
+
+  def jugar_hack(self):
+    sec = random.randint(1, 50)
+    mod = ctk.CTkToplevel(self)
+    mod.title("Hack the Code")
+    mod.geometry("340x210")
+    mod.configure(fg_color=PANEL)
+    mod.grab_set()
+    lbl = ctk.CTkLabel(mod, text="Adivina el PIN (1 - 50):", font=("Segoe UI", 14, "bold"))
+    lbl.pack(pady=(20, 8))
+    ent = ctk.CTkEntry(mod, width=150, justify="center")
+    ent.pack(pady=6)
+
+    def probar():
+      if ent.get().isdigit():
+        n = int(ent.get())
+        lbl.configure(text=f"🎉 ¡ERA {sec}!" if n == sec else ("⬆ Más alto" if n < sec else "⬇ Más bajo"))
+
+    ctk.CTkButton(mod, text="Probar", fg_color="#4ade80", text_color="#09090b", command=probar).pack(pady=10)
+
+  def dibujar_amigos(self):
+    for w in self.panel_amigos.winfo_children():
+      w.destroy()
+    c1, c2 = self.colores()
+    amigos = self.usuarios.get(self.usuario, {}).get("amigos", [])
+    ctk.CTkLabel(self.panel_amigos, text=f"👥 AMIGOS ({len(amigos)})", font=("Segoe UI", 13, "bold"), text_color="#a1a1aa").pack(anchor="w", padx=16, pady=(20, 10))
+    row = ctk.CTkFrame(self.panel_amigos, fg_color="transparent")
+    row.pack(fill="x", padx=14, pady=(0, 12))
+    self.in_amigo = ctk.CTkEntry(row, placeholder_text="Amigo...", height=32, fg_color=TARJETA)
+    self.in_amigo.pack(side="left", fill="x", expand=True, padx=(0, 6))
+    ctk.CTkButton(row, text="+", width=34, height=32, font=("Segoe UI", 15, "bold"), fg_color=c1, text_color="#09090b", command=self.add_amigo).pack(side="right")
+    sc = ctk.CTkScrollableFrame(self.panel_amigos, fg_color="transparent")
+    sc.pack(fill="both", expand=True, padx=10)
+    for a in amigos:
+      if a in self.usuarios:
+        da = self.usuarios.get(a, {})
+        ca = ctk.CTkFrame(sc, fg_color=TARJETA, corner_radius=8)
+        ca.pack(fill="x", pady=4)
+        ia = ctk.CTkFrame(ca, fg_color="transparent")
+        ia.pack(side="left", fill="both", expand=True, padx=10, pady=6)
+        ctk.CTkLabel(ia, text=a, font=("Segoe UI", 13, "bold")).pack(anchor="w")
+        ctk.CTkLabel(ia, text=f"{da.get('estado', '● En línea')} • {len(da.get('juegos', []))}j", font=("Segoe UI", 10), text_color="#a1a1aa").pack(anchor="w")
+        ctk.CTkButton(ca, text="💬", width=28, height=28, fg_color="#27272a", hover_color=c1, command=lambda x=a: self.modal_chat(x)).pack(side="left", padx=2)
+        ctk.CTkButton(ca, text="✕", width=26, height=28, fg_color="transparent", hover_color="#dc2626", command=lambda x=a: self.del_amigo(x)).pack(side="right", padx=4)
+
+  def add_amigo(self):
+    am = self.in_amigo.get().strip()
+    if am and am != self.usuario and am in self.usuarios:
+      mis = self.usuarios.get(self.usuario, {}).setdefault("amigos", [])
+      if am not in mis:
+        mis.append(am)
+        self.usuarios.get(am, {}).setdefault("amigos", []).append(self.usuario)
+        self.guardar_db()
+        self.pantalla_principal()
+
+  def del_amigo(self, am):
+    if am in self.usuarios.get(self.usuario, {}).get("amigos", []):
+if name == "main":
+    UltraLauncher().mainloop()

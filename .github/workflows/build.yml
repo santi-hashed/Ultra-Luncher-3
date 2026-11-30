@@ -1,0 +1,24 @@
+name: Compilar Ultra Launcher
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Instalar dependencias y compilar
+        run: |
+          pip install customtkinter pillow pyinstaller
+          python logo_ultra.py
+          pyinstaller --noconsole --collect-all customtkinter --add-data "ultra_logo.png;." --name "Ultra Launcher" main.py
+      - name: Subir ejecutable listo
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ultra-Launcher-Windows
+          path: dist/Ultra Launcher/
